@@ -12,6 +12,8 @@ public abstract class Collaborator extends Person implements Authenticable{
     private int hierarchy;
     private double wage;
 
+    //Dois contructors, um com id e outro sem, um para criação (o banco é encaregado de criar id) outro para consulta respectivamente).
+    //Constructos e funções get/set são públicas e acessíveis para todas as outras classes, porém os atributos são privados para garantir a segurança.
     public Collaborator(String name, String cpf, String email, String phoneNumber, String auth, String position, int hierarchy, double wage){
         super(name, cpf, email, phoneNumber);
         this.auth = auth;
@@ -40,7 +42,7 @@ public abstract class Collaborator extends Person implements Authenticable{
         return this.wage;
     }
 
-    public void Auth(String auth){
+    public void setAuth(String auth){
         this.auth = auth;
     }
     public void setPosition(String position){

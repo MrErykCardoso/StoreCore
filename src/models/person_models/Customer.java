@@ -2,6 +2,8 @@ package models.person_models;
 import abstract_classes.Person;
 
 public class Customer extends Person{
+
+    //Diferentes contructos permitem que o usuário seja criado de formas diferentes, inclusive com poucas informações.
     public Customer(String name, String phoneNumber){
         super(name, phoneNumber);
     }

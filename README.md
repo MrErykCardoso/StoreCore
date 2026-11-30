@@ -124,19 +124,26 @@ Na raiz do projeto:
 
 ### Linux / wsl
 
-```bash
-mkdir -p bin
-javac -cp "lib/*" -d bin $(find src -name "*.java")
-java -cp "bin:lib/*" App
-```
+- (Na 1º vez) Dar permissão ao arquivo e executar:
+
+  ```bash
+  chmod -x ./run.sh
+  ./run.sh
+  ```
+
+- (Todas as outras vezes) Executar:
+
+  ```bash
+  ./run.sh
+  ```
 
 ### Windows (PowerShell)
 
-```powershell
-mkdir bin -ErrorAction SilentlyContinue
-javac -cp "lib/*" -d bin (Get-ChildItem -Recurse -Filter *.java src | % FullName)
-java -cp "bin;lib/*" App
-```
+- Executar:
+
+  ```powershell
+  run.bat
+  ```
 
 ---
 

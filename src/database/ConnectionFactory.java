@@ -16,7 +16,7 @@ public class ConnectionFactory {
     public static Connection getConnection() {
         try {
             
-            // Aponta para o driver do postgresql (retorns objeto da classe para carregamento específico ~ útil para Drivers)
+            // Aponta para o driver do postgresql (retorna objeto da classe para carregamento específico ~ útil para Drivers)
             Class.forName("org.postgresql.Driver");
             // Retorna conexão com o banco de dados uasando o método java DriveManager para localizar o drive do banco e estabelecer conexão com base na URL, USER e PASSWORD;
             return DriverManager.getConnection(URL, USER, PASSWORD);
@@ -24,7 +24,7 @@ public class ConnectionFactory {
         } catch (ClassNotFoundException e) {
             
             //Classe de erro que detecta a falta do drive para acesso ao banco de dados
-            throw new RuntimeException("Driver JDBC do PostgreSQL não encontrado. Coloque o .jar em /lib e reinicie o VS Code.", e);
+            throw new RuntimeException("Driver JDBC do PostgreSQL não encontrado. Coloque o .jar em /lib e reinicie a IDE.", e);
 
         } catch (SQLException e) {
             

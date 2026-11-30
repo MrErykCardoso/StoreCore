@@ -21,6 +21,7 @@ public class CollaboratorDAO {
             "INSERT INTO collaborator (name, cpf, email, phone_number, auth, position, hierarchy, wage, role) " +
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
+        //Cria uma conexão com o banco usando a classe factory e prepara uma declaração que substitue os valores inseridos na criação do contructor dentro da query SQL.
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -33,17 +34,20 @@ public class CollaboratorDAO {
             ps.setInt(7, c.getHierarchy());
             ps.setDouble(8, c.getWage());
             ps.setString(9, roleOf(c));
-
+            
+            //Depois da query preparada ela é executada e retorna o id criado pelo postgres.
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getString("id");
             }
 
+        //Lança erros relacionados a execução.
         } catch (Exception e) {
             throw new RuntimeException("Erro ao salvar collaborator.", e);
         }
     }
 
+    //Futuramente fazer update para dar update em dados específicos (dessa forma só posso atualizar todos os dados de uma vez);
     public void update(Collaborator c) {
         String sql =
             "UPDATE collaborator SET name=?, cpf=?, email=?, phone_number=?, auth=?, position=?, hierarchy=?, wage=?, role=? " +
