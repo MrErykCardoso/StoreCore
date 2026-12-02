@@ -14,7 +14,7 @@ import models.person_models.Customer;
 public class CustomerDAO {
 
     public String save(Customer customer) {
-        String sql = "INSERT INTO customer (name, cpf, email, phone_number, purchase_count) VALUES (?, NULLIF(btrim(?), ''), ?, ?) RETURNING id";
+        String sql = "INSERT INTO customer (name, cpf, email, phone_number, purchase_count) VALUES (?, NULLIF(btrim(?), ''), ?, ?, ?) RETURNING id";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -92,7 +92,9 @@ public class CustomerDAO {
     }
 
     public Customer findById(String id) {
-        String sql = "SELECT id, name, cpf, email, phone_number, purchase_count FROM customer WHERE id = ?::uuid";
+        String sql =
+            "SELECT id, name, cpf, email, phone_number, purchase_count " +
+            "FROM customer WHERE id = ?::uuid";
 
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -132,7 +134,9 @@ public class CustomerDAO {
     }
 
     public List<Customer> findAll() {
-        String sql = "SELECT id, name, cpf, email, phone_number FROM customer ORDER BY name";
+        String sql =
+            "SELECT id, name, cpf, email, phone_number, purchase_count " +
+            "FROM customer ORDER BY name, id";
         List<Customer> list = new ArrayList<>();
 
         try (Connection conn = ConnectionFactory.getConnection();
