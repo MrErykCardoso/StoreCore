@@ -10,6 +10,7 @@ public abstract class Person implements Loggable{
     private String cpf;
     private String email;
     private String phoneNumber;
+    private boolean active = true;
 
     public Person(String name, String phoneNumber){
         this.name = name;
@@ -43,6 +44,14 @@ public abstract class Person implements Loggable{
     }
     public String getPhoneNumber(){
         return this.phoneNumber;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void deactivate() {
+        active = false;
     }
 
     public void setId(String id){

@@ -10,6 +10,7 @@ import models.person_models.CEO;
 import models.person_models.Manager;
 import models.person_models.Customer;
 import service.UserService;
+import database.CustomerDAO.RemovalResult;
 
 public class CustomerFrame extends JFrame {
 
@@ -42,6 +43,8 @@ public class CustomerFrame extends JFrame {
         // ===================== TABELA =====================
         tableModel = new DefaultTableModel(new Object[]{"ID", "Nome", "CPF", "Email", "Telefone"}, 0);
         table = new JTable(tableModel);
+        table.setDefaultEditor(Object.class, null);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         // ===================== FORMULÁRIO =====================
@@ -158,11 +161,16 @@ public class CustomerFrame extends JFrame {
         String id = tableModel.getValueAt(row, 0).toString();
 
         try {
-            userService.removeCustomer(loggedUser, id);
+            RemovalResult result = userService.removeCustomer(loggedUser, id);
+
             loadCustomers();
             clearFields();
 
-            JOptionPane.showMessageDialog(this, "Cliente removido com sucesso!");
+            String message = result == RemovalResult.ARCHIVED
+                ? "Cliente arquivado. O histórico de compras foi preservado."
+                : "Cliente sem histórico de compras. Cadastro excluído.";
+
+            JOptionPane.showMessageDialog(this, message);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }

@@ -44,6 +44,8 @@ public class CollaboratorFrame extends JFrame {
             new Object[]{"ID", "Nome", "CPF", "Email", "Telefone", "Cargo", "Hierarquia", "Salário"}, 0
         );
         table = new JTable(tableModel);
+        table.setDefaultEditor(Object.class, null);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         // ===================== FORMULÁRIO =====================
@@ -86,7 +88,7 @@ public class CollaboratorFrame extends JFrame {
 
         btnAdd = new JButton("Adicionar");
         btnEdit = new JButton("Editar");
-        btnRemove = new JButton("Remover");
+        btnRemove = new JButton("Arquivar");
         btnBack = new JButton("Voltar");
 
         buttonPanel.add(btnAdd);
@@ -118,6 +120,11 @@ public class CollaboratorFrame extends JFrame {
                 c.getPhoneNumber(), c.getPosition(), c.getHierarchy(), c.getWage()
             });
         }
+
+        table.setToolTipText(null);
+        if (collaborators.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Não há colaboradores ativos.");
+        }
     }
 
     private void addCollaborator() {
@@ -137,6 +144,7 @@ public class CollaboratorFrame extends JFrame {
 
     private void editCollaborator() {
         int row = table.getSelectedRow();
+
         if (row == -1) {
             JOptionPane.showMessageDialog(this, "Selecione um colaborador na tabela.");
             return;
@@ -144,22 +152,42 @@ public class CollaboratorFrame extends JFrame {
 
         try {
             String id = tableModel.getValueAt(row, 0).toString();
-            Collaborator c = buildCollaborator(id);
+            String hierarchyText = txtHierarchy.getText().trim();
+            String wageText = txtWage.getText().trim();
 
-            userService.editCollaborator(loggedUser, c);
+            Integer hierarchy = hierarchyText.isEmpty()
+                ? null
+                : Integer.valueOf(hierarchyText);
+
+            Double wage = wageText.isEmpty()
+                ? null
+                : Double.valueOf(wageText.replace(',', '.'));
+
+            userService.editCollaborator(
+                loggedUser, id,
+                txtName.getText(), txtCpf.getText(), txtEmail.getText(),
+                txtPhone.getText(), txtAuth.getText(), txtPosition.getText(),
+                hierarchy, wage
+            );
+
             loadCollaborators();
             clearFields();
+            JOptionPane.showMessageDialog(this, "Colaborador atualizado com sucesso.");
 
-            JOptionPane.showMessageDialog(this, "Colaborador atualizado com sucesso!");
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                "Use um número inteiro para a hierarquia e um valor como 2500,50 para o salário.",
+                "Valor inválido", JOptionPane.ERROR_MESSAGE);
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(),
+                "Erro ao editar", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void removeCollaborator() {
         int row = table.getSelectedRow();
         if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Selecione um colaborador na tabela.");
+            JOptionPane.showMessageDialog(this, "Colaborador arquivado com sucesso.");
             return;
         }
 
@@ -183,8 +211,26 @@ public class CollaboratorFrame extends JFrame {
         String phone = txtPhone.getText();
         String auth = txtAuth.getText();
         String position = txtPosition.getText();
-        int hierarchy = Integer.parseInt(txtHierarchy.getText());
-        double wage = Double.parseDouble(txtWage.getText());
+        String hierarchyText = txtHierarchy.getText().trim();
+        String wageText = txtWage.getText().trim();
+
+        if (hierarchyText.isEmpty() || wageText.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Informe a hierarquia e o salário para cadastrar o colaborador."
+            );
+        }
+
+        int hierarchy;
+        double wage;
+
+        try {
+            hierarchy = Integer.parseInt(hierarchyText);
+            wage = Double.parseDouble(wageText.replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                "Use uma hierarquia de 1 a 3 e um salário como 2500,50."
+            );
+        }
 
         // Regra simples:
         // Se hierarquia >= 3 → CEO

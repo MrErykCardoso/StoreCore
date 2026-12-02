@@ -15,6 +15,7 @@ public class MenuFrame extends JFrame {
 
     private JButton btnCollaborators;
     private JButton btnCustomers;
+    private JButton btnArchives;
     private JButton btnExit;
 
     public MenuFrame(Collaborator loggedUser) {
@@ -47,15 +48,17 @@ public class MenuFrame extends JFrame {
         // =====================
         // Centro: botões
         // =====================
-        JPanel buttonsPanel = new JPanel(new GridLayout(3, 1, 10, 10));
+        JPanel buttonsPanel = new JPanel(new GridLayout(4, 1, 10, 10));
         buttonsPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         btnCollaborators = new JButton("Gerenciar Colaboradores");
         btnCustomers = new JButton("Gerenciar Clientes");
+        btnArchives = new JButton("Arquivos");
         btnExit = new JButton("Sair");
 
         buttonsPanel.add(btnCollaborators);
         buttonsPanel.add(btnCustomers);
+        buttonsPanel.add(btnArchives);
         buttonsPanel.add(btnExit);
 
         panel.add(buttonsPanel, BorderLayout.CENTER);
@@ -81,6 +84,11 @@ public class MenuFrame extends JFrame {
             new CustomerFrame(loggedUser).setVisible(true);
         });
 
+        btnArchives.addActionListener(e -> {
+            new ArchiveFrame(loggedUser).setVisible(true);
+            dispose();
+        });
+
 
         btnExit.addActionListener(new ActionListener() {
             @Override
@@ -104,15 +112,10 @@ public class MenuFrame extends JFrame {
     // Controle de Permissão
     // =====================
     private void applyPermissions() {
+    boolean canViewCollaborators =
+        loggedUser instanceof Manager || loggedUser instanceof CEO;
 
-        // Apenas CEO pode gerenciar colaboradores
-        if (!(loggedUser instanceof CEO)) {
-            btnCollaborators.setEnabled(false);
-        }
-
-        // CEO e Manager podem gerenciar clientes
-        if (!(loggedUser instanceof CEO) && !(loggedUser instanceof Manager)) {
-            btnCustomers.setEnabled(false);
-        }
-    }
+    btnCollaborators.setEnabled(canViewCollaborators);
+    btnCustomers.setEnabled(true);
+}
 }

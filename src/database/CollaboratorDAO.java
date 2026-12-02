@@ -75,18 +75,29 @@ public class CollaboratorDAO {
     }
 
     public void deleteById(String id) {
-        String sql = "DELETE FROM collaborator WHERE id = ?::uuid";
+    String sql =
+        "WITH removed AS (" +
+        "    DELETE FROM collaborator WHERE id = ?::uuid " +
+        "    RETURNING id, name, cpf, email, phone_number, " +
+        "              position, hierarchy, wage, role" +
+        ") " +
+        "INSERT INTO archived_collaborator " +
+        "    (id, name, cpf, email, phone_number, position, hierarchy, wage, role) " +
+        "SELECT id, name, cpf, email, phone_number, position, hierarchy, wage, role " +
+        "FROM removed";
 
-        try (Connection conn = ConnectionFactory.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn = ConnectionFactory.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, id);
-            ps.executeUpdate();
+        ps.setString(1, id);
 
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao remover collaborator.", e);
+        if (ps.executeUpdate() == 0) {
+            throw new IllegalArgumentException("Colaborador ativo não encontrado.");
         }
+    } catch (java.sql.SQLException e) {
+        throw new RuntimeException("Erro ao arquivar colaborador.", e);
     }
+}
 
     public Collaborator findById(String id) {
         String sql =
@@ -105,6 +116,49 @@ public class CollaboratorDAO {
 
         } catch (Exception e) {
             throw new RuntimeException("Erro ao buscar collaborator por id.", e);
+        }
+    }  
+
+    public List<Collaborator> findArchived() {
+        String sql =
+            "SELECT id, name, cpf, email, phone_number, NULL AS auth, " +
+            "       position, hierarchy, wage, role " +
+            "FROM archived_collaborator ORDER BY hierarchy DESC, name, id";
+
+            List<Collaborator> collaborators = new ArrayList<>();
+
+        try (Connection conn = ConnectionFactory.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Collaborator collaborator = map(rs);
+                collaborator.deactivate();
+                collaborators.add(collaborator);
+            }
+
+            return collaborators;
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao listar colaboradores arquivados.", e);
+        }
+    }
+
+    public Collaborator findActiveByCpf(String cpf) {
+        String sql =
+            "SELECT id, name, cpf, email, phone_number, auth, " +
+            "       position, hierarchy, wage, role " +
+            "FROM collaborator WHERE cpf = ?";
+
+        try (Connection conn = ConnectionFactory.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, cpf.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao buscar colaborador ativo por CPF.", e);
         }
     }
 
